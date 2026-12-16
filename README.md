@@ -36,7 +36,7 @@ honestly reports which backend answered (`memory_backend`).
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env   # add HINDSIGHT_API_KEY + GROQ_API_KEY
+cp .env.example .env   # add HINDSIGHT_API_KEY (+ GROQ/GEMINI/OPENROUTER for memory-OFF LLM)
 uvicorn app.main:app --reload --port 8000
 # open http://localhost:8000
 ```
@@ -47,7 +47,10 @@ Tests: `pytest -q` (runs fully offline on the local fallback).
 
 | Endpoint | What it does |
 | --- | --- |
-| `POST /alerts/triage` | New alert → recall + briefing (`?use_memory=false` for A/B) |
+| `POST /alerts/triage` | New alert → recall + reflect briefing (`?use_memory=false` or `?memory=off` for A/B) |
+| `POST /alerts/compare` | Same alert memory OFF vs ON + impact delta (minutes saved, dead ends avoided) |
+| `GET /memory/handoff` | Living shift-handoff mental model |
+| `POST /admin/seed` | Seed bank (guarded by `ADMIN_TOKEN` when set, idempotent) |
 | `POST /incidents` | Log a resolved incident → retained to memory |
 | `GET /incidents` | Incident timeline |
 | `GET /health` | Status + active memory backend |

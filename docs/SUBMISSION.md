@@ -27,10 +27,11 @@ already failed, and lose the lesson when people rotate off on-call.
   `hindsight-client`.
 - **Recall** — a new alert (service + symptoms) recalls similar past
   incidents from the bank.
-- **Reflect** — recalled incidents are synthesised into a triage briefing
-  (Groq `openai/gpt-oss-120b` when configured, deterministic template
-  otherwise): most likely cause, ranked fixes with past evidence, what to
-  avoid, who to ping.
+- **Reflect** — Hindsight native `reflect()` with structured schema under
+  directives (never repeat failed fixes, cite provenance) + living Active
+  Shift Handoff mental model. Side-by-side `/alerts/compare` shows memory
+  OFF vs ON with minutes-saved/dead-ends-avoided delta; poisoned-log
+  injection directives are quarantined before retain.
 - Memory is visibly central: the UI A/B toggle triages the same alert with
   memory off (generic checklist) vs on (cites INC-1042, exact fix, owner).
   Logging a resolution during the demo is retained live, and the next
