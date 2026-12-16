@@ -30,6 +30,8 @@ If no Hindsight key is configured, the app falls back to local keyword
 recall over the seed data so the demo never dies — and every response
 honestly reports which backend answered (`memory_backend`).
 
+**Live demo:** https://second-shift-incident-agent.onrender.com
+
 ## Run it
 
 ```bash

@@ -56,8 +56,8 @@ deploy (`Dockerfile`, `render.yaml`) · pytest (4/4 offline).
 - [ ] Groq API key (signup was blocked 15 Dec; retry in progress 16 Dec)
 - [ ] Hindsight key wired into deployment env; verify live retain/recall;
       seed bank via `POST /admin/seed`
-- [ ] Public GitHub repo (GitHub App cannot create repos; create via web)
-- [ ] Live demo URL (Render free tier from the repo)
+- [x] Public GitHub repo: https://github.com/miriyaladhanwinn/second-shift-incident-agent
+- [x] Live demo: https://second-shift-incident-agent.onrender.com (Render free, Docker, Singapore; health ok, local-fallback until HINDSIGHT_API_KEY env added — browser paste failed, key in Hindsight tab/clipboard)
 - [ ] Demo video (real screen recording, ≤3 min)
 - [ ] Band AI desktop installed + used, screenshot
 - [ ] Article + social post + video from EACH member (Dhanwinn + Eswar) —
