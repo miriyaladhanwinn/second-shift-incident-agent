@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: second-shift-incident-agent
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: HINDSIGHT_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: HINDSIGHT_BASE_URL
+        value: https://api.hindsight.ai
+      - key: HINDSIGHT_BANK_ID
+        value: looping-incident-agent
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b

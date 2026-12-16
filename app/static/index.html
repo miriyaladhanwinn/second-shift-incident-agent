@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Shift — Incident Response Agent</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #0b1020; color: #e8ecf8; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { margin-bottom: 4px; } .sub { color: #9aa7c7; margin-top: 0; }
+  .card { background: #141b33; border: 1px solid #26315a; border-radius: 14px; padding: 20px; margin: 18px 0; }
+  label { display: block; font-size: 13px; color: #9aa7c7; margin: 12px 0 4px; }
+  input, textarea { width: 100%; box-sizing: border-box; background: #0b1020; color: #e8ecf8;
+    border: 1px solid #26315a; border-radius: 8px; padding: 10px; font: inherit; }
+  button { background: #4f7cff; color: white; border: 0; border-radius: 8px;
+    padding: 10px 18px; font: inherit; cursor: pointer; margin-top: 14px; }
+  button.secondary { background: #26315a; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .badge { font-size: 12px; background: #26315a; border-radius: 999px; padding: 3px 10px; }
+  pre { white-space: pre-wrap; font: inherit; line-height: 1.55; }
+  .incident { border-top: 1px solid #26315a; padding: 10px 0; }
+  .incident b { color: #8fb0ff; }
+  small { color: #9aa7c7; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Second Shift</h1>
+  <p class="sub">The on-call engineer who never forgets. Powered by Hindsight memory.
+    <span class="badge" id="backend">memory: …</span></p>
+
+  <section class="card">
+    <h2>New alert</h2>
+    <label>Service</label>
+    <input id="service" value="payments-api">
+    <label>Symptoms</label>
+    <textarea id="symptoms" rows="3">p99 latency 8s, database connection pool timeouts, checkout failures started minutes after deploy</textarea>
+    <div class="row">
+      <button onclick="triage(true)">Triage with memory</button>
+      <button class="secondary" onclick="triage(false)">Triage without memory (A/B)</button>
+    </div>
+    <pre id="briefing"></pre>
+    <div id="recalled"></div>
+  </section>
+
+  <section class="card">
+    <h2>Log resolution (teach the agent)</h2>
+    <label>Incident ID</label><input id="r-id" value="INC-1140">
+    <label>Title</label><input id="r-title" value="Pool timeouts after deploy, again">
+    <label>Root cause</label><textarea id="r-cause" rows="2"></textarea>
+    <label>Fix that worked</label><textarea id="r-fix" rows="2"></textarea>
+    <label>What did not work</label><textarea id="r-avoid" rows="2"></textarea>
+    <label>Owner</label><input id="r-owner" value="Dhanwinn">
+    <button onclick="logResolution()">Retain to memory</button>
+    <p><small id="retained"></small></p>
+  </section>
+
+  <section class="card">
+    <h2>Incident memory</h2>
+    <div id="timeline"></div>
+  </section>
+</main>
+<script>
+async function refresh() {
+  const h = await (await fetch('/health')).json();
+  document.getElementById('backend').textContent = 'memory: ' + h.memory_backend;
+  const d = await (await fetch('/incidents')).json();
+  document.getElementById('timeline').innerHTML = d.incidents.map(i =>
+    `<div class="incident"><b>${i.id}</b> · ${i.service} · ${i.date}<br>${i.title}
+     <br><small>Fix: ${i.fix_that_worked} (${i.owner}, ${i.resolved_in_minutes} min)</small></div>`
+  ).join('');
+}
+async function triage(useMemory) {
+  const res = await fetch('/alerts/triage?use_memory=' + useMemory, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      service: document.getElementById('service').value,
+      symptoms: document.getElementById('symptoms').value
+    })
+  });
+  const d = await res.json();
+  document.getElementById('briefing').textContent =
+    `[memory: ${d.memory_backend}]\n\n` + d.briefing;
+  document.getElementById('recalled').innerHTML = d.recalled.length
+    ? '<small>Recalled: ' + d.recalled.map(i => i.id).join(', ') + '</small>' : '';
+}
+async function logResolution() {
+  const body = {
+    id: document.getElementById('r-id').value,
+    service: document.getElementById('service').value,
+    title: document.getElementById('r-title').value,
+    symptoms: document.getElementById('symptoms').value,
+    root_cause: document.getElementById('r-cause').value,
+    fix_that_worked: document.getElementById('r-fix').value,
+    what_did_not_work: document.getElementById('r-avoid').value,
+    owner: document.getElementById('r-owner').value,
+    resolved_in_minutes: 12,
+    date: new Date().toISOString().slice(0, 10)
+  };
+  const d = await (await fetch('/incidents', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify(body)
+  })).json();
+  document.getElementById('retained').textContent =
+    `Retained ${d.retained} to ${d.memory_backend}. Triage again — it now cites this incident.`;
+  refresh();
+}
+refresh();
+</script>
+</body>
+</html>
