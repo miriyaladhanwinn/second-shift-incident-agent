@@ -149,9 +149,9 @@ def list_incidents():
 
 
 @app.get("/memory/handoff")
-def shift_handoff():
+def shift_handoff(refresh: bool = False):
     """Living Active Shift Handoff Brief mental model (Hindsight Cloud)."""
-    return memory.handoff()
+    return memory.handoff(force_refresh=refresh)
 
 
 @app.post("/incidents")
@@ -179,11 +179,19 @@ def seed_memory(x_admin_token: str | None = Header(default=None)):
     expected = os.environ.get("ADMIN_TOKEN", "").strip()
     if expected and x_admin_token != expected:
         raise HTTPException(status_code=401, detail="invalid admin token")
-    seeded = []
+    seeded, skipped = [], []
+    seen = getattr(memory, "_seeded_ids", None)
+    if seen is None:
+        seen = memory._seeded_ids = set()
     for incident in list(memory.incidents):
+        if incident["id"] in seen:
+            skipped.append(incident["id"])
+            continue
         memory.retain(incident)
+        seen.add(incident["id"])
         seeded.append(incident["id"])
-    return {"seeded": seeded, "memory_backend": memory.backend}
+    return {"seeded": seeded, "skipped_already_seeded": skipped,
+            "memory_backend": memory.backend}
 
 
 @app.post("/alerts/triage")

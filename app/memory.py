@@ -85,7 +85,7 @@ class LocalMemory:
     def reflect(self, service: str, symptoms: str) -> dict | None:
         return None  # native reflect needs Hindsight Cloud
 
-    def handoff(self) -> dict:
+    def handoff(self, force_refresh: bool = False) -> dict:
         return {
             "memory_backend": self.backend,
             "mental_model": None,
@@ -130,6 +130,8 @@ class HindsightMemory:
         )
         self.local = LocalMemory()  # timeline + structured fields + hot cache
         self._handoff_model_id: str | None = None
+        self._bootstrapped = False
+        self._seeded_ids: set[str] = set()
         try:
             self.client.create_bank(BANK_ID)
         except Exception:
@@ -164,7 +166,8 @@ class HindsightMemory:
             )
         except Exception:
             pass
-        return {"bank_id": BANK_ID, "mental_model_id": self._handoff_model_id}
+        self._bootstrapped = self._handoff_model_id is not None
+        return {"bank_id": BANK_ID, "mental_model_id": self._handoff_model_id, "bootstrapped": self._bootstrapped}
 
     def retain(self, incident: dict) -> None:
         self.local.retain(incident)  # hot cache covers consolidation lag
@@ -237,7 +240,9 @@ class HindsightMemory:
             "based_on": getattr(reflected, "based_on", []),
         }
 
-    def handoff(self) -> dict:
+    def handoff(self, force_refresh: bool = False) -> dict:
+        if not self._bootstrapped:
+            self.bootstrap()  # retry transient bootstrap failure
         model = None
         try:
             if self._handoff_model_id:
@@ -252,7 +257,7 @@ class HindsightMemory:
                 }
         except Exception:
             model = None
-        return {"memory_backend": self.backend, "mental_model": model}
+        return {"memory_backend": self.backend, "mental_model": model, "bootstrapped": self._bootstrapped}
 
 
 def get_memory():

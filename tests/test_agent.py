@@ -112,3 +112,15 @@ def test_handoff_honest_fallback():
     body = client.get("/memory/handoff").json()
     assert body["memory_backend"] == "local-fallback"
     assert body["mental_model"] is None
+
+
+def test_seed_idempotent():
+    first = client.post("/admin/seed", headers={"X-Admin-Token": "test-secret"})
+    second = client.post("/admin/seed", headers={"X-Admin-Token": "test-secret"})
+    assert second.json()["seeded"] == []
+    assert len(second.json()["skipped_already_seeded"]) >= 8
+
+
+def test_handoff_refresh_param():
+    body = client.get("/memory/handoff?refresh=true").json()
+    assert body["memory_backend"] == "local-fallback"
