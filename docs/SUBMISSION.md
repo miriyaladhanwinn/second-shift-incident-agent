@@ -77,3 +77,14 @@ incident response agent powered by Hindsight memory. Same alert, memory
 off: generic checklist. Memory on: it remembers INC-1042, the exact fix,
 and who solved it. Every resolution it logs makes the next briefing
 smarter. #HackWithHyderabad #Hindsight #BandAI"
+
+## Finale runbook (Mon 21 Dec, Microsoft Office Hyderabad)
+- Wake Render 10 min before pitching: GET /health (avoid cold start).
+- Fresh incident ID on stage (check /incidents first; INC-1140/1141).
+- Backups: local uvicorn + recorded demo MP4 open in separate tab.
+- Open Glass-Box Memory Trace once: based_on IDs, directives, mental model.
+- Hindsight explanation for form: five primitives — Retain (sanitized),
+  Recall (glass-box trace), native Reflect (schema-validated briefing),
+  Directives (never repeat failed fixes; cite provenance), Living Mental
+  Model (Active Shift Handoff Brief). Side-by-side OFF vs ON comparator;
+  every response honestly reports memory_backend.

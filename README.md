@@ -59,3 +59,5 @@ Tests: `pytest -q` (runs fully offline on the local fallback).
 
 FastAPI · Hindsight Cloud (`hindsight-client`) · Groq · vanilla JS frontend.
 Seed incidents in `data/seed_incidents.json` are synthetic but realistic.
+
+![Band AI desktop](docs/band-ai-desktop.png)

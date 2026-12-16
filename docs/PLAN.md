@@ -1,7 +1,7 @@
 # HackWithHyderabad 4.0 — Incident Response Agent plan
 
 Team: Looping (Miriyala Dhanwinn + Eswar Aditya)
-Event: Fri 18 Dec 2026, Microsoft Office Hyderabad; shortlist Wed 16 Dec; finale Mon 21 Dec.
+Event: shortlist Wed 16 Dec 2026; finale Mon 21 Dec 2026, Microsoft Office Hyderabad.
 
 ## Problem (from the official doc)
 Every team builds an AI agent using **Hindsight** memory (Vectorize) and must also
